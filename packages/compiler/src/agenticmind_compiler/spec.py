@@ -85,6 +85,27 @@ def artifact_ids(value: Any) -> set[str]:
     return set()
 
 
+def missing_files(config_schema: dict[str, Any], config: dict[str, Any]) -> list[str]:
+    """File-picker fields (``x-ui.widget == "artifacts"``) that are shown for this config but empty.
+
+    Only these mean "cannot run until you add files". The ``artifacts`` permission alone does not: LLM and Agent
+    nodes declare it to read images or memory handed to them at run time, and a field named ``default`` (Image
+    Input) is only a fallback for the run input.
+    """
+    props = config_schema.get("properties") or {}
+    missing = []
+    for name, prop in props.items():
+        hints = prop.get("x-ui") or {}
+        if hints.get("widget") != "artifacts" or name == "default":
+            continue
+        show_when = hints.get("show_when") or {}
+        if any(config.get(f, (props.get(f) or {}).get("default")) not in allowed for f, allowed in show_when.items()):
+            continue
+        if not artifact_ids(config.get(name)):
+            missing.append(name)
+    return missing
+
+
 def slug(text: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
     return (s if s and s[0].isalpha() else f"x_{s}")[:40] or "endpoint"
@@ -229,8 +250,7 @@ def build_endpoints(doc: ProjectDocument, registry: NodeRegistry) -> list[Endpoi
         manifests = [plan.nodes[i].entry.definition.manifest for i in ep.node_ids]
         ep.suspends = any(m.can_suspend for m in manifests)
         no_files = any(
-            plan.nodes[i].entry.definition.manifest.permissions.artifacts and not artifact_ids(nodes[i].config)
-            for i in ep.node_ids
+            missing_files(plan.nodes[i].entry.definition.manifest.config_schema, nodes[i].config) for i in ep.node_ids
         )
         # runnable without keys, network, model downloads, services or missing files: safe for a smoke test
         ep.offline = (

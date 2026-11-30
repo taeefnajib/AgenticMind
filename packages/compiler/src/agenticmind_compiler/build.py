@@ -30,6 +30,7 @@ from .spec import (
     artifact_ids,
     build_endpoints,
     example_request,
+    missing_files,
     request_schema,
     response_schema,
     slug,
@@ -143,7 +144,7 @@ def analyze(doc: ProjectDocument, registry: NodeRegistry, endpoints: list[Endpoi
         # memory nodes, not the Agent (which only declares the permission so it *can* be wired to memory)
         if manifest.permissions.memory and node.type != "agenticmind.agents.agent":
             notes.append("Memory nodes keep conversations and memories in process memory (lost on restart).")
-        if manifest.permissions.artifacts and not artifact_ids(node.config):
+        if missing_files(manifest.config_schema, cfg):
             notes.append(f"'{node.id}' reads project files but none are selected, so it cannot run until you add some.")
         if manifest.can_suspend:
             notes.append(
