@@ -242,3 +242,33 @@ def test_generated_project_tests_pass(registry, tmp_path):
         check=True,
     )
     assert Path(check.stdout.strip()).resolve().is_relative_to(tmp_path.resolve())
+
+
+def test_file_note_only_for_empty_file_pickers(registry):
+    """LLM nodes declare the artifacts permission for images; only empty, visible file pickers get the note."""
+    doc = load_project(
+        {
+            "ir_version": "1.0",
+            "project": {"id": "prj_notes", "name": "Notes"},
+            "nodes": [
+                n("q", "manual_input", key="question"),
+                n(
+                    "llm",
+                    "agenticmind.models.llm",
+                    "1.2.0",
+                    provider="openrouter",
+                    api_key={"$secret": "OPENROUTER_API_KEY"},
+                ),
+                n("load", "agenticmind.data.document_loader"),
+                n("out", "output", key="answer"),
+                n("docs", "output", key="documents"),
+            ],
+            "edges": [
+                d("e1", "q.value", "llm.prompt"),
+                d("e2", "llm.text", "out.value"),
+                d("e3", "load.documents", "docs.value"),
+            ],
+        }
+    )
+    notes = [w for w in compile_project(doc, registry).warnings if "reads project files" in w]
+    assert notes == ["'load' reads project files but none are selected, so it cannot run until you add some."]
