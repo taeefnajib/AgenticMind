@@ -26,8 +26,8 @@ npm run dev             # API on http://127.0.0.1:8000 + IDE on http://localhost
 npm run stop            # stops both (or press Ctrl+C in the dev terminal)
 ```
 
-`npm run dev:api` / `npm run dev:web` still start each server on its own. Other ports:
-`AGENTICMIND_API_PORT=8001 AGENTICMIND_WEB_PORT=5199 npm run dev` (use the same variables with `npm run stop`).
+`npm run dev:api` / `npm run dev:web` still start each server on its own. If a port is taken by another program,
+`npm run dev` says so and suggests a free one: `npm run dev -- --web-port 5174` (also `--api-port`).
 
 Open http://localhost:5173. On first launch a *Hello pipeline* project is created. Edit the *Run inputs*
 tab and press **Run**.

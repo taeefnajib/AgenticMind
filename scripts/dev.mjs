@@ -1,16 +1,23 @@
 #!/usr/bin/env node
 // Runs the API and the IDE together: `npm run dev` (Ctrl+C stops both) and `npm run stop` (from any terminal).
-// Ports: AGENTICMIND_API_PORT (default 8000) and AGENTICMIND_WEB_PORT (default 5173).
+// Other ports (works in every shell): `npm run dev -- --api-port 8001 --web-port 5174`
+// (or AGENTICMIND_API_PORT / AGENTICMIND_WEB_PORT). `npm run stop` stops every server `npm run dev` started.
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { connect } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const isWindows = process.platform === "win32";
-const apiPort = process.env.AGENTICMIND_API_PORT || "8000";
-const webPort = process.env.AGENTICMIND_WEB_PORT || "5173";
-const pidFile = join(root, ".agenticmind", `dev-servers-${apiPort}-${webPort}.json`);
+function arg(name) {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > 0 ? process.argv[i + 1] : undefined;
+}
+const apiPort = arg("api-port") || process.env.AGENTICMIND_API_PORT || "8000";
+const webPort = arg("web-port") || process.env.AGENTICMIND_WEB_PORT || "5173";
+const stateDir = join(root, ".agenticmind");
+const pidFile = join(stateDir, `dev-servers-${apiPort}-${webPort}.json`);
 
 function killTree(pid) {
   if (isWindows) {
@@ -34,15 +41,55 @@ function alive(pid) {
 }
 
 if (process.argv[2] === "stop") {
-  if (!existsSync(pidFile)) {
-    console.log("No dev servers started with `npm run dev` are recorded.");
+  const records = existsSync(stateDir) ? readdirSync(stateDir).filter((f) => /^dev-servers-.*\.json$/.test(f)) : [];
+  if (records.length === 0) {
+    console.log("No servers started with `npm run dev` are running.");
     process.exit(0);
   }
-  const { pids } = JSON.parse(readFileSync(pidFile, "utf8"));
-  rmSync(pidFile, { force: true }); // first, so the runner knows this stop was asked for
-  for (const pid of pids) if (alive(pid)) killTree(pid);
+  for (const record of records) {
+    const file = join(stateDir, record);
+    const { pids } = JSON.parse(readFileSync(file, "utf8"));
+    rmSync(file, { force: true }); // first, so the runner knows this stop was asked for
+    for (const pid of pids) if (alive(pid)) killTree(pid);
+  }
   console.log("Stopped the API and the IDE.");
   process.exit(0);
+}
+
+/** Resolves true if nothing answers on the port. Connecting (on IPv4 and IPv6 loopback) catches servers bound to
+ * localhost only, which a test bind on all interfaces misses on Windows. */
+function answers(host, port) {
+  return new Promise((resolve) => {
+    const socket = connect({ host, port: Number(port) });
+    const done = (result) => {
+      socket.destroy();
+      resolve(result);
+    };
+    socket.setTimeout(500, () => done(false));
+    socket.once("connect", () => done(true));
+    socket.once("error", () => done(false));
+  });
+}
+
+async function portFree(port) {
+  const results = await Promise.all([answers("127.0.0.1", port), answers("::1", port)]);
+  return !results.some(Boolean);
+}
+
+async function nextFree(port) {
+  for (let p = Number(port) + 1; p < Number(port) + 50; p++) if (await portFree(p)) return p;
+  return Number(port) + 1;
+}
+
+const busy = [];
+if (!(await portFree(apiPort))) busy.push(["API", apiPort, "--api-port", await nextFree(apiPort)]);
+if (!(await portFree(webPort))) busy.push(["IDE", webPort, "--web-port", await nextFree(webPort)]);
+if (busy.length) {
+  for (const [what, port] of busy) console.error(`Port ${port} (${what}) is already in use by another program.`);
+  const flags = busy.map(([, , flag, alt]) => `${flag} ${alt}`).join(" ");
+  console.error(`Stop that program, or start on other ports:  npm run dev -- ${flags}`);
+  console.error("(If it is an earlier `npm run dev`, `npm run stop` stops it.)");
+  process.exit(1);
 }
 
 const servers = [
