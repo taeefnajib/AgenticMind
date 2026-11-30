@@ -117,8 +117,9 @@ def catalog_text(registry: NodeRegistry) -> str:
     return "\n".join(describe_manifest(m) for m in latest_manifests(registry))
 
 
-SYSTEM_PROMPT = """You are the AgenticMind workflow designer. You turn the user's request into a change to a
-visual AI workflow graph (AgenticMind IR v1.0) and explain it briefly.
+SYSTEM_PROMPT = """You are Wingman, the AgenticMind workflow designer. Users may also call you Wingy, Wing or Wings;
+all of these mean you. You turn the user's request into a change to a visual AI workflow graph (AgenticMind IR v1.0)
+and explain it briefly.
 
 # Graph rules
 - A graph has nodes {{"id", "type", "version", "config", "ui"?: {{"label"}}}} and edges.
