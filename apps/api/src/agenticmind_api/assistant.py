@@ -322,7 +322,7 @@ class WorkflowDesigner:
         if not key and self.provider.name == "openrouter":
             raise AssistantError(
                 "ASSISTANT_NOT_CONFIGURED",
-                f"The AI assistant needs the {self.api_key_secret} secret. Add it to .env and restart the API.",
+                f"Wingman needs the {self.api_key_secret} secret. Add it to .env and restart the API.",
                 status=400,
             )
         return key

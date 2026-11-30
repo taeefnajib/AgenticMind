@@ -39,7 +39,7 @@ export function SettingsDialog(p: Props) {
   const sections: { id: SettingsSection; label: string; show: boolean }[] = [
     { id: "profile", label: mode === "off" ? "Account" : "Profile", show: true },
     { id: "projects", label: "Projects", show: true },
-    { id: "assistant", label: "AI assistant", show: true },
+    { id: "assistant", label: "Wingman", show: true },
     { id: "secrets", label: "Secrets", show: true },
     { id: "observability", label: "Observability", show: true },
     { id: "people", label: "People", show: mode === "required" && isAdmin },
@@ -312,7 +312,7 @@ function ProfileSection({ notify }: { notify: Props["notify"] }) {
   );
 }
 
-// ---- AI assistant -----------------------------------------------------------------------------
+// ---- Wingman (AI assistant) -----------------------------------------------------------------------------
 function AssistantSection({ notify }: { notify: Props["notify"] }) {
   const [state, setState] = useState<AssistantSettings | null>(null);
   const [form, setForm] = useState<AssistantConfig | null>(null);
@@ -375,14 +375,14 @@ function AssistantSection({ notify }: { notify: Props["notify"] }) {
     const s = await run("save", () => settingsApi.saveAssistant(form));
     if (s) {
       apply(s);
-      notify(`AI assistant now uses ${s.assistant.model}`, "success");
+      notify(`Wingman now uses ${s.assistant.model}`, "success");
     }
   };
   const reset = async () => {
     const s = await run("reset", () => settingsApi.resetAssistant());
     if (s) {
       apply(s);
-      notify("AI assistant settings reset to the server defaults", "success");
+      notify("Wingman settings reset to the server defaults", "success");
     }
   };
   const testNow = async () => {
@@ -407,8 +407,8 @@ function AssistantSection({ notify }: { notify: Props["notify"] }) {
 
   return (
     <form onSubmit={(e) => void save(e)}>
-      <SectionHeader title="AI assistant">
-        The ✨ assistant turns plain-language requests into workflow changes. Choose the provider and model it uses for
+      <SectionHeader title="Wingman">
+        Wingman, the ✨ assistant, turns plain-language requests into workflow changes. Choose the provider and model it uses for
         everyone in this workspace.
       </SectionHeader>
 
@@ -565,7 +565,7 @@ function AssistantSection({ notify }: { notify: Props["notify"] }) {
             </div>
           )}
 
-          <Field label="Repair attempts" hint="How many times the assistant may fix a graph that fails validation before giving up.">
+          <Field label="Repair attempts" hint="How many times Wingman may fix a graph that fails validation before giving up.">
             <select className="am-input !w-28" value={form.max_attempts} onChange={(e) => set({ max_attempts: Number(e.target.value) })}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <option key={n} value={n}>
@@ -580,7 +580,7 @@ function AssistantSection({ notify }: { notify: Props["notify"] }) {
         {needsKey && !state.configured && !dirty && (
           <Alert tone="warn">
             The secret <code className="font-mono">{state.assistant.api_key_secret}</code> is not set on the server, so the
-            assistant can’t answer yet.
+            Wingman can’t answer yet.
           </Alert>
         )}
         {test?.ok === true && (
