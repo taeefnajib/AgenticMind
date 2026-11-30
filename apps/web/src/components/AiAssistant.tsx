@@ -190,7 +190,7 @@ export function AiAssistant({ projectId, projectName, empty, disabled, getDocume
           type="button"
           onClick={open}
           disabled={disabled || !projectId}
-          aria-label="Build with AI"
+          aria-label="Build with Wingman"
           aria-expanded={showDialog}
           className={`am-launcher am-brand-gradient group pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-accent-400/60 disabled:cursor-not-allowed disabled:opacity-50 ${
             phase === "flapping" ? "am-launch am-launcher-active" : ""
@@ -200,7 +200,7 @@ export function AiAssistant({ projectId, projectName, empty, disabled, getDocume
           <span className="am-launcher-warm pointer-events-none absolute inset-0 rounded-full" aria-hidden="true" />
           <SparklesIcon className="am-launcher-icon relative h-7 w-7" state={phase === "flapping" ? "blink" : undefined} />
           <span className="pointer-events-none absolute bottom-full right-0 mb-2.5 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs font-medium text-slate-50 opacity-0 shadow transition group-hover:opacity-100 group-focus-visible:opacity-100">
-            Build with AI
+            Build with Wingman
           </span>
         </button>
       </div>
@@ -228,7 +228,7 @@ export function AiAssistant({ projectId, projectName, empty, disabled, getDocume
               </span>
               <div className="min-w-0 flex-1">
                 <h2 id="ai-title" className="text-sm font-semibold text-slate-900">
-                  AI workflow designer
+                  Ask Wingman
                 </h2>
                 <p className="truncate text-xs text-slate-500">
                   Changes apply to <span className="font-medium text-slate-700">{projectName || "this project"}</span>
@@ -320,7 +320,7 @@ export function AiAssistant({ projectId, projectName, empty, disabled, getDocume
                   }
                 }}
                 disabled={busy}
-                aria-label="Message the AI workflow designer"
+                aria-label="Message Wingman"
               />
               <button
                 type="submit"

@@ -117,8 +117,9 @@ def catalog_text(registry: NodeRegistry) -> str:
     return "\n".join(describe_manifest(m) for m in latest_manifests(registry))
 
 
-SYSTEM_PROMPT = """You are the AgenticMind workflow designer. You turn the user's request into a change to a
-visual AI workflow graph (AgenticMind IR v1.0) and explain it briefly.
+SYSTEM_PROMPT = """You are Wingman, the AgenticMind workflow designer. Users may also call you Wingy, Wing or Wings;
+all of these mean you. You turn the user's request into a change to a visual AI workflow graph (AgenticMind IR v1.0)
+and explain it briefly.
 
 # Graph rules
 - A graph has nodes {{"id", "type", "version", "config", "ui"?: {{"label"}}}} and edges.
@@ -321,7 +322,7 @@ class WorkflowDesigner:
         if not key and self.provider.name == "openrouter":
             raise AssistantError(
                 "ASSISTANT_NOT_CONFIGURED",
-                f"The AI assistant needs the {self.api_key_secret} secret. Add it to .env and restart the API.",
+                f"Wingman needs the {self.api_key_secret} secret. Add it to .env and restart the API.",
                 status=400,
             )
         return key
