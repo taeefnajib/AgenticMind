@@ -22,9 +22,12 @@ Prerequisites: Python 3.11+, [uv](https://docs.astral.sh/uv/), Node 20+.
 uv sync                 # Python workspace (all packages, editable)
 npm install             # web IDE
 
-npm run dev:api         # FastAPI on http://127.0.0.1:8000  (terminal 1)
-npm run dev:web         # Vite on  http://localhost:5173     (terminal 2, proxies /api)
+npm run dev             # API on http://127.0.0.1:8000 + IDE on http://localhost:5173, one terminal
+npm run stop            # stops both (or press Ctrl+C in the dev terminal)
 ```
+
+`npm run dev:api` / `npm run dev:web` still start each server on its own. Other ports:
+`AGENTICMIND_API_PORT=8001 AGENTICMIND_WEB_PORT=5199 npm run dev` (use the same variables with `npm run stop`).
 
 Open http://localhost:5173. On first launch a *Hello pipeline* project is created. Edit the *Run inputs*
 tab and press **Run**.

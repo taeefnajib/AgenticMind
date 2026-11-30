@@ -8,6 +8,8 @@
     "apps/web"
   ],
   "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "stop": "node scripts/dev.mjs stop",
     "dev:web": "npm run dev -w apps/web",
     "dev:api": "uv run uvicorn --factory agenticmind_api.main:app_factory --reload --port 8000 --reload-dir apps --reload-dir packages --reload-dir nodes",
     "build:web": "npm run build -w apps/web",
