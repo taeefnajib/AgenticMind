@@ -27,3 +27,6 @@ Thumbs.db
 
 # built node-package wheels (rebuild with `agenticmind-node pack`)
 examples/plugins/*/dist/
+
+# local planning notes, kept out of the repo
+docs/roadmap.md
