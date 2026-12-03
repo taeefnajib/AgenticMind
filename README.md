@@ -28,7 +28,6 @@
   <a href="#features">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#using-agenticmind">Guide</a> ·
-  <a href="docs/roadmap.md">Roadmap</a> ·
   <a href="docs/adr/">Design decisions</a>
 </p>
 
@@ -374,7 +373,6 @@ infra/docker/     container build
 - [IR v1](docs/architecture/ir-v1.md): graph schema and examples
 - [Runtime](docs/architecture/runtime.md): execution semantics, lifecycle, events, error codes
 - [Node SDK](docs/architecture/node-sdk.md): authoring and testing nodes
-- [Roadmap](docs/roadmap.md): what is implemented, known limitations, next steps
 - [ADRs](docs/adr/): architecture decisions
 
 ## License
