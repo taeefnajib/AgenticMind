@@ -79,8 +79,8 @@ Nodes with the `filesystem` permission get `ctx.storage_path(...)` under the run
 for embedded vector databases and the local model cache).
 
 ### Not yet implemented (documented, not faked)
-Per-iteration loop checkpoints, approval expiry and queue-backed workers, streaming mode, subgraphs, isolated (process/container) execution. The API marks runs interrupted by a restart as
-`RUN_INTERRUPTED`; such runs can be resumed explicitly from their checkpoints.
+Per-iteration loop checkpoints, approval expiry and subgraphs. Runs interrupted by a crash or restart are
+recovered by the job queue (ADR-0039); see [reliability.md](reliability.md) for state, checkpoints and recovery.
 
 ## Trace events (`events.py`)
 

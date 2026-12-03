@@ -254,7 +254,8 @@ Runs go through a database job queue and are executed by workers holding renewab
 worker stops mid-run, another worker (or the restarted server) **resumes the run from its checkpoints** without
 repeating finished nodes; a side-effecting node that was mid-flight waits for a manual resume instead. Scale out
 with `agenticmind-worker` processes on a shared PostgreSQL database
-(`docker compose --profile postgres --profile workers up --scale worker=3`). See ADR-0039.
+(`docker compose --profile postgres --profile workers up --scale worker=3`). See [Reliability](docs/architecture/reliability.md)
+for how run state, checkpoints and recovery work.
 
 ### Version control with GitHub
 
@@ -373,6 +374,7 @@ infra/docker/     container build
 - [IR v1](docs/architecture/ir-v1.md): graph schema and examples
 - [Runtime](docs/architecture/runtime.md): execution semantics, lifecycle, events, error codes
 - [Node SDK](docs/architecture/node-sdk.md): authoring and testing nodes
+- [Reliability](docs/architecture/reliability.md): run state, checkpoints, crash recovery and human-in-the-loop
 - [ADRs](docs/adr/): architecture decisions
 - [Contributing](CONTRIBUTING.md): setup, checks and pull request guidelines
 
