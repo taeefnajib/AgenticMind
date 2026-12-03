@@ -374,6 +374,7 @@ infra/docker/     container build
 - [Runtime](docs/architecture/runtime.md): execution semantics, lifecycle, events, error codes
 - [Node SDK](docs/architecture/node-sdk.md): authoring and testing nodes
 - [ADRs](docs/adr/): architecture decisions
+- [Contributing](CONTRIBUTING.md): setup, checks and pull request guidelines
 
 ## License
 
