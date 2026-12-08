@@ -123,7 +123,7 @@ architecture coherent as the feature list grew, and they double as documentation
 | **Embeddings** | FastEmbed for local embeddings by default, plus provider embeddings |
 | **Vector stores** | Qdrant, Chroma, pgvector, Pinecone, FAISS, LanceDB, Milvus, Weaviate, Elasticsearch, OpenSearch, MongoDB Atlas, Redis |
 | **Documents** | pypdf, python-docx, RapidOCR on ONNX Runtime for scanned PDFs and images, boto3 for S3 |
-| **Databases** | PostgreSQL/Supabase, MySQL, SQL Server, Snowflake, Databricks, DuckDB, ClickHouse, BigQuery; sqlglot to check that generated SQL is read-only |
+| **Databases** | SQLite, PostgreSQL/Supabase, MySQL, SQL Server, Snowflake, Databricks, DuckDB, ClickHouse, BigQuery; sqlglot to check that generated SQL is read-only |
 | **Protocols** | MCP (server and client), Server-Sent Events for live traces and streaming, OpenTelemetry (OTLP) and Prometheus |
 | **Deployment** | Docker, Docker Compose, Kubernetes manifests, Google Cloud Run |
 
