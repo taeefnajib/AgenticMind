@@ -324,7 +324,20 @@ class SecretRow(Base):
     updated_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 
+def normalize_database_url(url: str) -> str:
+    """Use the installed psycopg (v3) driver for plain PostgreSQL URLs.
+
+    Hosting platforms (Render, Heroku, Railway, ...) hand out ``postgres://`` or ``postgresql://`` URLs, which
+    SQLAlchemy maps to psycopg2; AgenticMind ships psycopg 3. URLs naming a driver are left unchanged.
+    """
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix) :]
+    return url
+
+
 def make_engine(url: str) -> Engine:
+    url = normalize_database_url(url)
     kwargs: dict[str, Any] = {}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}

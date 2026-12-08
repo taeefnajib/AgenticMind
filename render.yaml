@@ -1,0 +1,42 @@
+# Render Blueprint for the AgenticMind backend (API, run worker and triggers in one always-on service).
+# The web app can be served from this service too (it is built into the image), or from Vercel (vercel.json).
+# Guide: docs/deploy-vercel-render.md
+services:
+  - type: web
+    name: agenticmind-api
+    runtime: docker
+    dockerfilePath: ./infra/docker/Dockerfile
+    dockerContext: .
+    # Local embedding and OCR models need memory; 2 GB is a comfortable minimum. Disks need a paid plan.
+    plan: 1c-2g
+    healthCheckPath: /api/health
+    envVars:
+      # The image's server listens on 8000
+      - key: PORT
+        value: "8000"
+      - key: AGENTICMIND_DATABASE_URL
+        fromDatabase:
+          name: agenticmind-db
+          property: connectionString
+      # A public URL must require sign-in; the first account you create becomes the admin
+      - key: AGENTICMIND_AUTH
+        value: required
+      - key: AGENTICMIND_COOKIE_SECURE
+        value: "1"
+      # Your Vercel URL, e.g. https://agenticmind.vercel.app (comma-separate several)
+      - key: AGENTICMIND_CORS_ORIGINS
+        sync: false
+      # At least one model provider key
+      - key: OPENROUTER_API_KEY
+        sync: false
+    # Uploaded files, embedded vector stores, the model cache and the secrets encryption key live here.
+    # A disk keeps the service to one instance (the run worker is embedded in it).
+    disk:
+      name: agenticmind-data
+      mountPath: /data
+      sizeGB: 10
+
+databases:
+  - name: agenticmind-db
+    databaseName: agenticmind
+    user: agenticmind

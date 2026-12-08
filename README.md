@@ -310,6 +310,11 @@ answer automated clients whose User-Agent includes contact details, so set your 
 docker compose up --build     # http://localhost:8000 — API + built IDE in one container, SQLite volume
 ```
 
+### Vercel and Render
+
+Serve the web app from Vercel and run the backend as an always-on Docker service on Render with a disk and
+PostgreSQL: `vercel.json` and `render.yaml` are included. See [docs/deploy-vercel-render.md](docs/deploy-vercel-render.md).
+
 ### CLI (no UI, no server)
 
 ```bash
