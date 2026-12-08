@@ -211,6 +211,116 @@ It also comes in a light theme:
 
 ![AgenticMind in the light theme](../assets/light.jpg)
 
+## Challenges I faced, and how I solved them
+
+Building the features was the easy part. These problems took the most thought.
+
+### 1. Letting an AI edit the graph without breaking it
+
+**The challenge.** I wanted Wingman to build workflows from a description. But a model writing graphs freely would
+bypass everything the platform guarantees: typed ports, versioned node contracts, secret references and
+validation. Early tests also showed models doing odd things, such as setting `max_tokens` to 16 for a one-word
+answer, which leaves a reasoning model no room to answer at all.
+
+**The solution.** *The model proposes, the platform decides.*
+- Wingman gets the IR rules and a compact catalogue of every permitted node, and returns the **complete
+  resulting graph**. That turned out to be far more reliable than asking a model for patch operations.
+- The proposal goes through the **same validation pipeline as the editor**. Blocking errors are sent back to the
+  model, for up to three repair attempts.
+- The server normalises the result: existing nodes keep their positions, and unrealistic settings like a tiny
+  `max_tokens` are raised.
+- Applying a proposal saves a new **revision**, so every AI change can be undone with one click.
+
+### 2. Agent runs that were far too slow
+
+**The challenge.** A supervisor workflow with a researcher and an analyst took **72 seconds** to answer a simple
+question. Its trace told the story:
+- 45 seconds were wasted on retries. Wikipedia refused every request from the web fetch tool, and the supervisor
+  re-delegated the same question in new words four times.
+- Reasoning models spent seconds on hidden thinking at every step, with no way to turn it down.
+- A single dropped stream failed a whole run.
+- Token counts in the traces showed as `***`, because the redactor treated any key containing "token" as a
+  credential.
+
+**The solution.**
+- **Permanent failures are remembered.** When a tool fails in a way retrying cannot fix, it is marked
+  unavailable for the rest of the run, and a sub-agent whose tools have all failed is skipped instantly.
+- **A reasoning effort setting** on every LLM, Agent and Reasoning node.
+- **Retries with backoff** for dropped or failed model calls, but only before any text has streamed, so users
+  never see a duplicated answer.
+- **A smarter redactor** that keeps usage counts visible.
+
+The same run went from **72 seconds to 30–43 seconds**, and to 14 seconds with low reasoning effort.
+
+### 3. Runs lost on every restart
+
+**The challenge.** Runs started as background tasks inside the API process. A restart, a crash or a deploy
+killed every active run, and someone had to notice and start it again. Worse, some nodes have side effects:
+blindly re-running a node that sends an email could send it twice.
+
+**The solution.** Durable execution, built in two steps:
+- **Checkpoints:** the engine saves each node's exact outputs as it finishes, so a run can be rebuilt without
+  repeating finished work.
+- **A job queue with leases:** a worker holds each run under a lease it renews every 10 seconds. When a worker
+  dies, the lease expires and another worker takes over from the checkpoints.
+- **A side-effect guard:** nodes declare whether they are idempotent. If a non-idempotent node was cut off
+  half-way, the run waits for a person instead of guessing.
+
+I verified it by killing a real worker process mid-run: a second worker picked the run up and finished it, and
+the node that had already finished ran exactly once.
+
+### 4. Streaming tokens across processes
+
+**The challenge.** Token-by-token answers are what users expect. But every provider streams differently:
+OpenAI-compatible APIs send tool calls in index-keyed fragments, Anthropic has its own SDK events, Gemini merges
+partial responses, and Bedrock uses a binary event stream. And because a run can execute in a different worker
+process from the one serving the browser, in-memory callbacks were not an option.
+
+**The solution.** One `chat_stream` interface hides the differences: each provider has a parser that rebuilds
+text, tool calls, usage and cost from its own stream format, and a provider that cannot stream simply delivers its
+whole answer as one piece. Nodes report text through their context, the engine records it with the run, and the
+API serves it to any client as server-sent events, whichever process is executing the run.
+
+### 5. Running other people's code safely
+
+**The challenge.** I wanted anyone to be able to publish node packages. When I inspected the registry, I found it
+imported every installed package's entry point, so a third-party package ran its import-time code inside the API
+process, with access to every secret, before it was ever refused.
+
+**The solution.** *Never import third-party code into the platform process.* Only core packages load in-process.
+Third-party nodes are installed as wheels into their own folder, inspected without being imported, and run in an
+**isolated worker**: a fresh process for each call, with a scrubbed environment, its own temporary directory, a
+timeout and only the permissions the user approved.
+
+### 6. Keeping secrets out of everything
+
+**The challenge.** API keys end up everywhere if you let them: in saved graphs, logs, traces, exported code and
+GitHub commits.
+
+**The solution.** Secrets are never values in a project, only references (`{"$secret": "OPENAI_API_KEY"}`). A node
+can resolve only the secrets in its own settings, and only if it has the `credentials` permission. Resolved values
+are scrubbed from traces, errors and stored outputs, and checkpoints never store them.
+
+### 7. Twelve vector databases, twelve ideas of a "score"
+
+**The challenge.** Every vector database reports similarity differently. Elasticsearch, OpenSearch, MongoDB,
+LanceDB and Weaviate rescale scores, and Redis returns a distance. A "minimum score" setting meant something
+different on every backend.
+
+**The solution.** One contract for all twelve backends, checked by a shared test suite, and **one score scale**:
+scores are recomputed from the returned vectors where an engine rescales them, so the same threshold works
+everywhere.
+
+### 8. Being honest about deployment
+
+**The challenge.** "Deploy anywhere" is easy to promise and false in practice. A graph with a two-hour agent run,
+an embedded vector database or a human approval step cannot run on every platform.
+
+**The solution.** The Deployment Center derives the facts from the graph itself (persistent data, the slowest
+node, local models, secrets, approval pauses) and checks them against each target's real limits, with each limit
+taken from the vendor's documentation, such as Cloud Run's maximum request timeout. Every problem is reported as
+a blocker, a warning or a note, each with a remedy, before anything is deployed.
+
 ## Limitations and what comes next
 
 AgenticMind is young, and I would rather be clear about its edges than oversell it.
